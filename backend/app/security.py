@@ -160,7 +160,11 @@ def decode_token(token: str) -> dict:
 
 
 def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
-    token = request.cookies.get("wingmedia_token") or request.cookies.get("aurum_token")
+    token = (
+        request.cookies.get("gold2cash_token")
+        or request.cookies.get("wingmedia_token")
+        or request.cookies.get("aurum_token")
+    )
     if not token:
         auth_header = request.headers.get("Authorization", "")
         if auth_header.startswith("Bearer "):

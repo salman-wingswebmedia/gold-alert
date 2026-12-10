@@ -25,7 +25,7 @@ def _load_or_create_secret(filename: str, generator) -> str:
 
 
 class Settings(BaseSettings):
-    app_name: str = "Wing Media Gold Arbitrage & Pricing"
+    app_name: str = "YourGold2Cash — The Gold Exchange Arbitrage & Pricing"
     app_env: str = "development"
     app_timezone: str = "Europe/London"
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"

@@ -136,7 +136,7 @@ export function DealModal({
                   <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/15 text-blue-300">{deal.confidence_status.toUpperCase()} ({deal.confidence_score}%)</span>
                   <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-500/20 text-slate-300">{deal.workflow_status}</span>
                   {deal.listing_url && (
-                    <a href={deal.listing_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-yellow-500/60 px-2.5 py-1 text-xs text-yellow-400 hover:bg-yellow-500/10">
+                    <a href={deal.listing_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg btn-gold-outline px-2.5 py-1 text-xs">
                       Open Listing <ExternalLink className="w-3 h-3" />
                     </a>
                   )}
@@ -254,10 +254,10 @@ export function DealModal({
 
               <div className="flex flex-wrap gap-2 justify-between items-center">
                 <div className="flex flex-wrap gap-2">
-                  <button type="submit" className="rounded-lg bg-gradient-to-r from-yellow-400 to-amber-600 text-slate-950 px-3.5 py-1.5 text-xs font-semibold">
+                  <button type="submit" className="rounded-lg btn-gold px-3.5 py-1.5 text-xs font-semibold">
                     Save Override &amp; Recalculate
                   </button>
-                  <button type="button" onClick={sendAlert} className="rounded-lg border border-yellow-500/60 text-yellow-400 px-3 py-1.5 text-xs font-semibold">
+                  <button type="button" onClick={sendAlert} className="rounded-lg btn-gold-outline px-3 py-1.5 text-xs font-semibold">
                     Send Telegram Alert
                   </button>
                 </div>

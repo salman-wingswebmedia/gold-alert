@@ -33,7 +33,7 @@ settings = get_settings()
 
 def _set_auth_cookie(response: Response, token: str) -> None:
     response.set_cookie(
-        key="wingmedia_token",
+        key="gold2cash_token",
         value=token,
         httponly=True,
         samesite="lax",
@@ -130,6 +130,7 @@ def verify_mfa_login(payload: MfaVerifyRequest, request: Request, response: Resp
 
 @router.post("/logout")
 def logout(request: Request, response: Response, db: Session = Depends(get_db)):
+    response.delete_cookie("gold2cash_token", path="/")
     response.delete_cookie("wingmedia_token", path="/")
     response.delete_cookie("aurum_token", path="/")
     return {"ok": True}
@@ -160,7 +161,7 @@ def setup_mfa(user: User = Depends(get_current_user), db: Session = Depends(get_
     user.mfa_secret_enc = encrypt_secret(secret)
     if not user.mfa_enabled:
         db.commit()
-    uri = totp_uri("Wing Media", user.email, secret)
+    uri = totp_uri("YourGold2Cash", user.email, secret)
     svg = render_qr_svg(uri)
     return {"ok": True, "secret": secret, "provisioning_uri": uri, "qr_svg": svg}
 

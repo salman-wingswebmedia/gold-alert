@@ -231,10 +231,11 @@ def run_single_source(db: Session, source: Source, user_id: int | None = None, r
             return {"source": source.name, "mode": res["mode"], "status": status, "stats": stats, "warnings": warns}
 
         if source.integration_type == "playwright_authorized":
+            target_url = source.website_url if source.website_url.startswith("http") and "localhost" not in source.website_url else None
             res = run_playwright_collection(
                 source.name,
-                target_url=source.website_url if source.website_url.startswith("http") and "localhost" not in source.website_url else None,
-                use_demo_catalog=True,
+                target_url=target_url,
+                use_demo_catalog=not bool(target_url),
                 buyer_premium_pct=source.default_buyer_premium_pct,
                 tax_pct=source.default_tax_pct,
             )

@@ -1,5 +1,5 @@
-# Wing Media Full-Stack Launcher (Windows PowerShell)
-# Starts PostgreSQL 17, Redis 8, Celery Worker, Celery Beat, FastAPI (8000), and Next.js (3000)
+# YourGold2Cash — The Gold Exchange (https://codeenvironment.xyz/gold2cash/)
+# Full-Stack Gold Arbitrage & Metals Pricing Platform Launcher
 
 $ErrorActionPreference = "Continue"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -24,17 +24,31 @@ if ($RedisExe -and -not (Get-Process redis-server -ErrorAction SilentlyContinue)
 }
 
 Write-Host "3. Starting Celery Worker (Redis Broker)..." -ForegroundColor Yellow
-Start-Process -FilePath $VenvCelery -ArgumentList "-A app.workers.celery_app worker --loglevel=info --pool=solo" -WorkingDirectory (Join-Path $Root "backend")
+$WorkerRunning = Get-CimInstance Win32_Process -Filter "Name='python.exe' or Name='celery.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -like "*app.workers.celery_app*worker*" }
+if (-not $WorkerRunning) {
+    Start-Process -FilePath $VenvCelery -ArgumentList "-A app.workers.celery_app worker --loglevel=info --pool=solo" -WorkingDirectory (Join-Path $Root "backend")
+}
 
 Write-Host "4. Starting Celery Beat Scheduler..." -ForegroundColor Yellow
-Start-Process -FilePath $VenvCelery -ArgumentList "-A app.workers.celery_app beat --loglevel=info" -WorkingDirectory (Join-Path $Root "backend")
+$BeatRunning = Get-CimInstance Win32_Process -Filter "Name='python.exe' or Name='celery.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -like "*app.workers.celery_app*beat*" }
+if (-not $BeatRunning) {
+    Start-Process -FilePath $VenvCelery -ArgumentList "-A app.workers.celery_app beat --loglevel=info" -WorkingDirectory (Join-Path $Root "backend")
+}
 
 Write-Host "5. Starting Python FastAPI Backend (http://127.0.0.1:8000)..." -ForegroundColor Yellow
-Start-Process -FilePath $VenvUvicorn -ArgumentList "app.main:app --host 127.0.0.1 --port 8000" -WorkingDirectory (Join-Path $Root "backend")
+$ApiListening = Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue
+if (-not $ApiListening) {
+    Start-Process -FilePath $VenvUvicorn -ArgumentList "app.main:app --host 127.0.0.1 --port 8000" -WorkingDirectory (Join-Path $Root "backend")
+}
 
 Write-Host "6. Starting React / Next.js Dashboard (http://localhost:3000)..." -ForegroundColor Yellow
 $env:PATH = "$NodeDir;" + $env:PATH
-Start-Process -FilePath "$NodeDir\npm.cmd" -ArgumentList "run dev" -WorkingDirectory (Join-Path $Root "frontend")
+$WebListening = Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue
+if (-not $WebListening) {
+    Start-Process -FilePath "$NodeDir\npm.cmd" -ArgumentList "run dev" -WorkingDirectory (Join-Path $Root "frontend")
+}
 
 Write-Host "`nAll services launched!" -ForegroundColor Green
 Write-Host "  Dashboard : http://localhost:3000"

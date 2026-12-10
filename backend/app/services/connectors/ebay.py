@@ -24,13 +24,16 @@ def fetch_ebay_listings(db: Session, source_code: str, marketplace_id: str, sear
     base_url = "https://api.ebay.com" if env == "production" else "https://api.sandbox.ebay.com"
     basic_auth = base64.b64encode(f"{client_id}:{client_secret}".encode("utf-8")).decode("utf-8")
 
-    with httpx.Client(timeout=12.0) as client:
-        tok_resp = client.post(
-            f"{base_url}/identity/v1/oauth2/token",
-            headers={"Content-Type": "application/x-www-form-urlencoded", "Authorization": f"Basic {basic_auth}"},
-            data={"grant_type": "client_credentials", "scope": "https://api.ebay.com/oauth/api_scope"},
-        )
-        tok_resp.raise_for_status()
+    with httpx.Client(timeout=httpx.Timeout(12.0, connect=6.0)) as client:
+        try:
+            tok_resp = client.post(
+                f"{base_url}/identity/v1/oauth2/token",
+                headers={"Content-Type": "application/x-www-form-urlencoded", "Authorization": f"Basic {basic_auth}"},
+                data={"grant_type": "client_credentials", "scope": "https://api.ebay.com/oauth/api_scope"},
+            )
+            tok_resp.raise_for_status()
+        except httpx.TimeoutException as exc:
+            raise RuntimeError(f"Connection to {base_url} timed out (verify network/VPN access to eBay API).") from exc
         token = tok_resp.json().get("access_token")
         if not token:
             raise RuntimeError("Missing eBay access_token in OAuth response")
@@ -67,6 +70,11 @@ def fetch_ebay_listings(db: Session, source_code: str, marketplace_id: str, sear
                 except Exception:
                     detail = None
                 collected.append(_normalize_ebay_item(item, detail, marketplace_id))
+
+    if env == "sandbox" and not collected:
+        warnings.append(
+            "eBay Sandbox returned 0 items (api.sandbox.ebay.com only holds synthetic test items, not live marketplace listings). Enter Production App Keys and switch eBay Environment to Production for real listings."
+        )
 
     return {
         "listings": collected,

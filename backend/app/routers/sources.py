@@ -171,6 +171,7 @@ def trigger_playwright_scrape(payload: PlaywrightScrapeRequest, request: Request
     run_row.finished_at = datetime.now(timezone.utc)
     src.last_run_at = run_row.finished_at
     src.last_status = "success"
+    src.last_error = run_row.error_message
     db.commit()
 
     log_audit(db, "playwright_scrape_completed", "source", src.id, stats, user=user, request=request)

@@ -8,7 +8,21 @@ const config: Config = {
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        gold: {
+          primary: "#E7B452",
+          deep: "#C9A227",
+          light: "#E6C988",
+          cream: "#F6E3AD",
+          ivory: "#FFF8EA",
+        },
+      },
+      fontFamily: {
+        sans: ["Urbanist", "Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+        display: ["Cardo", "Georgia", "serif"],
+      },
+    },
   },
   plugins: [],
 };

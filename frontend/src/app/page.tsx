@@ -24,7 +24,7 @@ export default function HomePage() {
   if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center text-sm text-slate-400">
-        Loading Wing Media platform...
+        Loading YourGold2Cash • The Gold Exchange...
       </div>
     );
   }

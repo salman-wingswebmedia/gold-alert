@@ -56,15 +56,23 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-[radial-gradient(circle_at_top_right,rgba(234,179,8,0.14),transparent_45%)]">
+    <div className="min-h-screen flex items-center justify-center p-6 bg-[radial-gradient(circle_at_top_right,rgba(231,180,82,0.16),transparent_48%)]">
       <div className="w-full max-w-md space-y-5">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-yellow-400 to-amber-600 text-slate-950 font-extrabold text-base flex items-center justify-center shrink-0">
-            WM
+        <div className="flex flex-col gap-2">
+          <div className="inline-flex items-center justify-between gap-3 rounded-xl border border-[#C9A227]/35 bg-[#0B0804] px-4 py-2.5 shadow-lg">
+            <img src="/brand/logo.png" alt="YourGold2Cash — The Gold Exchange" className="h-10 w-auto object-contain" />
+            <a
+              href="https://codeenvironment.xyz/gold2cash/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[11px] font-semibold text-[#E7B452] hover:underline shrink-0"
+            >
+              Website &rarr;
+            </a>
           </div>
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">Wing Media</h1>
-            <p className="text-xs text-slate-400">Gold Arbitrage &amp; Dynamic Metals Pricing System</p>
+          <div className="px-1">
+            <h1 className="font-display text-xl font-bold tracking-tight">The Gold Exchange • Valuation &amp; Arbitrage</h1>
+            <p className="text-xs text-slate-400">YourGold2Cash live precious metals &amp; scrap gold desk</p>
           </div>
         </div>
 
@@ -73,7 +81,7 @@ export default function LoginPage() {
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <h2 className="text-lg font-semibold flex items-center gap-2">
-                  <ShieldCheck className="w-5 h-5 text-yellow-400" /> Staff Portal Sign In
+                  <ShieldCheck className="w-5 h-5 text-[#E7B452]" /> Staff Portal Sign In
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">Role-based access • TOTP MFA ready • PostgreSQL &amp; Redis Celery</p>
               </div>
@@ -86,7 +94,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@wingmedia.local"
-                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-2 text-sm focus:border-yellow-500 focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-2 text-sm focus:border-[#E7B452] focus:outline-none"
                 />
               </div>
 
@@ -98,7 +106,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-2 text-sm focus:border-yellow-500 focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-2 text-sm focus:border-[#E7B452] focus:outline-none"
                 />
               </div>
 
@@ -111,7 +119,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-lg bg-gradient-to-r from-yellow-400 to-amber-600 text-slate-950 font-semibold py-2.5 text-sm hover:brightness-105 disabled:opacity-50"
+                className="w-full rounded-lg btn-gold font-semibold py-2.5 text-sm disabled:opacity-50"
               >
                 {loading ? "Signing in..." : "Sign In"}
               </button>
@@ -122,14 +130,14 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => { setEmail("admin@wingmedia.local"); setPassword("WingAdmin!2026"); }}
-                    className="rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-2.5 py-1.5 text-xs hover:border-yellow-500"
+                    className="rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-2.5 py-1.5 text-xs hover:border-[#E7B452]"
                   >
                     Admin: <code>admin@wingmedia.local</code>
                   </button>
                   <button
                     type="button"
                     onClick={() => { setEmail("staff@wingmedia.local"); setPassword("WingStaff!2026"); }}
-                    className="rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-2.5 py-1.5 text-xs hover:border-yellow-500"
+                    className="rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-2.5 py-1.5 text-xs hover:border-[#E7B452]"
                   >
                     Staff: <code>staff@wingmedia.local</code>
                   </button>
@@ -141,7 +149,7 @@ export default function LoginPage() {
             <form onSubmit={handleMfa} className="space-y-4">
               <div>
                 <h2 className="text-lg font-semibold flex items-center gap-2">
-                  <KeyRound className="w-5 h-5 text-yellow-400" /> Two-Factor Verification
+                  <KeyRound className="w-5 h-5 text-[#E7B452]" /> Two-Factor Verification
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">Enter the 6-digit code from your Authenticator app or an 8-char backup recovery code.</p>
               </div>
@@ -154,7 +162,7 @@ export default function LoginPage() {
                   value={mfaCode}
                   onChange={(e) => setMfaCode(e.target.value)}
                   placeholder="123456 or ABCD-1234"
-                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-2 text-center font-mono text-base tracking-widest focus:border-yellow-500 focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-2 text-center font-mono text-base tracking-widest focus:border-[#E7B452] focus:outline-none"
                 />
               </div>
 
@@ -167,7 +175,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-lg bg-gradient-to-r from-yellow-400 to-amber-600 text-slate-950 font-semibold py-2.5 text-sm"
+                className="w-full rounded-lg btn-gold font-semibold py-2.5 text-sm"
               >
                 {loading ? "Verifying..." : "Verify & Enter Dashboard"}
               </button>
@@ -182,8 +190,8 @@ export default function LoginPage() {
           )}
         </div>
 
-        <p className="text-center text-[11px] text-slate-500">
-          Compliance Notice: Decision-support estimates only. Physical fineness testing required prior to purchase.
+        <p className="text-center text-[11px] text-slate-400">
+          © 2026 YourGold2Cash • The Gold Exchange. Decision-support estimates only; physical testing required.
         </p>
       </div>
     </div>

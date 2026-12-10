@@ -69,5 +69,5 @@ def health():
         "ok": pg_ok,
         "postgresql": pg_ok,
         "redis": redis_ok,
-        "service": "Wing Media FastAPI",
+        "service": "YourGold2Cash FastAPI",
     }

@@ -127,7 +127,7 @@ export function SecurityModal({
               <div className="space-y-3">
                 <p className="text-xs text-slate-400">Scan a locally generated QR code with Google Authenticator, Authy, or 1Password.</p>
                 {!setupData ? (
-                  <button type="button" onClick={generateQr} className="rounded-lg bg-gradient-to-r from-yellow-400 to-amber-600 text-slate-950 px-3.5 py-2 text-xs font-semibold">
+                  <button type="button" onClick={generateQr} className="rounded-lg btn-gold px-3.5 py-2 text-xs font-semibold">
                     Generate Authenticator QR Code
                   </button>
                 ) : (
@@ -145,7 +145,7 @@ export function SecurityModal({
                           className="w-44 rounded-lg border border-[var(--border)] bg-[var(--bg-card)] px-3 py-1.5 text-center font-mono text-sm tracking-widest"
                         />
                         <div>
-                          <button type="submit" className="rounded-lg bg-gradient-to-r from-yellow-400 to-amber-600 text-slate-950 px-3.5 py-2 text-xs font-semibold">
+                          <button type="submit" className="rounded-lg btn-gold px-3.5 py-2 text-xs font-semibold">
                             Verify &amp; Activate MFA
                           </button>
                         </div>
@@ -163,7 +163,7 @@ export function SecurityModal({
               <input type="password" required value={currPass} onChange={(e) => setCurrPass(e.target.value)} placeholder="Current password" className="rounded-lg border border-[var(--border)] bg-[var(--bg-card)] px-3 py-2 text-xs" />
               <input type="password" required minLength={8} value={newPass} onChange={(e) => setNewPass(e.target.value)} placeholder="New password (8+ chars)" className="rounded-lg border border-[var(--border)] bg-[var(--bg-card)] px-3 py-2 text-xs" />
             </div>
-            <button type="submit" className="rounded-lg border border-yellow-500/60 text-yellow-400 px-3.5 py-1.5 text-xs font-semibold">
+            <button type="submit" className="rounded-lg btn-gold-outline px-3.5 py-1.5 text-xs font-semibold">
               Update Password
             </button>
           </form>

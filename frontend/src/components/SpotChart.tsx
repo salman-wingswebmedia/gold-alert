@@ -36,16 +36,16 @@ export function SpotChart({ points, label = "24ct Gold per Troy Ounce (GBP)" }: 
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-auto block">
         <defs>
           <linearGradient id="auTrendGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#facc15" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#facc15" stopOpacity="0.01" />
+            <stop offset="0%" stopColor="#E7B452" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#C9A227" stopOpacity="0.02" />
           </linearGradient>
         </defs>
         <line x1={padX} y1={padY} x2={w - padX} y2={padY} stroke="currentColor" strokeOpacity="0.08" />
         <line x1={padX} y1={h / 2} x2={w - padX} y2={h / 2} stroke="currentColor" strokeOpacity="0.08" />
         <line x1={padX} y1={h - padY} x2={w - padX} y2={h - padY} stroke="currentColor" strokeOpacity="0.12" />
         <path d={areaPath} fill="url(#auTrendGrad)" />
-        <path d={linePath} fill="none" stroke="#facc15" strokeWidth="2.5" strokeLinejoin="round" />
-        <circle cx={coords[coords.length - 1][0]} cy={coords[coords.length - 1][1]} r="4.5" fill="#facc15" />
+        <path d={linePath} fill="none" stroke="#E7B452" strokeWidth="2.5" strokeLinejoin="round" />
+        <circle cx={coords[coords.length - 1][0]} cy={coords[coords.length - 1][1]} r="4.5" fill="#C9A227" stroke="#FFF8EA" strokeWidth="1.2" />
       </svg>
       <div className="flex justify-between text-[11px] text-slate-400 mt-1">
         <span>{new Date(points[0].fetched_at).toLocaleString()}</span>

@@ -169,14 +169,26 @@ def _fetch_frankfurter_fx() -> tuple[float, float] | None:
     return None
 
 
+def _get_with_timeout_retry(client: httpx.Client, url: str, params: dict) -> dict:
+    last_exc: Exception | None = None
+    for _ in range(2):
+        try:
+            resp = client.get(url, params=params)
+            resp.raise_for_status()
+            return resp.json()
+        except httpx.TimeoutException as exc:
+            last_exc = exc
+    raise last_exc or RuntimeError("MetalpriceAPI request timed out")
+
+
 def _fetch_metalpriceapi(api_key: str) -> tuple[dict[str, float], str, str | None]:
-    with httpx.Client(timeout=12.0) as client:
-        resp = client.get(
+    timeout = httpx.Timeout(20.0, connect=8.0)
+    with httpx.Client(timeout=timeout) as client:
+        data = _get_with_timeout_retry(
+            client,
             "https://api.metalpriceapi.com/v1/latest",
-            params={"api_key": api_key, "base": "GBP", "currencies": "XAU,XAG,XPT,XPD,USD,EUR"},
+            {"api_key": api_key, "base": "GBP", "currencies": "XAU,XAG,XPT,XPD,USD,EUR"},
         )
-        resp.raise_for_status()
-        data = resp.json()
 
         used_usd_fallback = False
         if not data.get("success") or not data.get("rates"):
@@ -184,12 +196,11 @@ def _fetch_metalpriceapi(api_key: str) -> tuple[dict[str, float], str, str | Non
             code = err.get("statusCode") or err.get("code")
             # Free MetalpriceAPI plans restrict base=GBP (statusCode 105); automatically retry with base=USD
             if str(code) in ("105", "106", "201") or "base" in str(err.get("message", "")).lower():
-                resp2 = client.get(
+                data = _get_with_timeout_retry(
+                    client,
                     "https://api.metalpriceapi.com/v1/latest",
-                    params={"api_key": api_key, "base": "USD", "currencies": "XAU,XAG,XPT,XPD,GBP,EUR"},
+                    {"api_key": api_key, "base": "USD", "currencies": "XAU,XAG,XPT,XPD,GBP,EUR"},
                 )
-                resp2.raise_for_status()
-                data = resp2.json()
                 used_usd_fallback = True
 
         if not data.get("success") or not data.get("rates"):

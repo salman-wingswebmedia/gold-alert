@@ -271,18 +271,18 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
           <tbody>
             {list.map((d) => {
               const p = d.estimated_profit_gbp;
-              const pCls = p === null ? "text-slate-400" : p >= 50 ? "text-green-400" : p > 0 ? "text-yellow-400" : "text-red-400";
+              const pCls = p === null ? "text-slate-400" : p >= 50 ? "text-green-400" : p > 0 ? "text-[var(--accent)]" : "text-red-400";
               return (
-                <tr key={d.id} className="border-b border-[var(--border)] hover:bg-white/[0.02]">
+                <tr key={d.id} className="border-b border-[var(--border)] hover:bg-[#E7B452]/[0.04]">
                   <td className="py-2.5 px-2 min-w-[240px]">
                     <div className="flex items-center gap-2.5">
-                      <img src={d.image_url || "/icons/gold-scrap.svg"} alt="" className="w-11 h-11 rounded-lg border border-[var(--border)] bg-slate-900 object-cover shrink-0" />
+                      <img src={d.image_url || "/icons/gold-scrap.svg"} alt="" className="w-11 h-11 rounded-lg border border-[var(--border)] bg-[#0B0804] object-cover shrink-0" />
                       <div>
                         <div className="font-semibold text-[13px] leading-snug">{d.title}</div>
                         <div className="text-[11px] text-slate-400 flex flex-wrap gap-2">
                           {d.seller_or_house && <span>{d.seller_or_house}</span>}
                           {d.listing_url && (
-                            <a href={d.listing_url} target="_blank" rel="noopener noreferrer" className="text-yellow-400 inline-flex items-center gap-0.5 hover:underline">
+                            <a href={d.listing_url} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] inline-flex items-center gap-0.5 hover:underline">
                               Listing <ExternalLink className="w-3 h-3" />
                             </a>
                           )}
@@ -326,7 +326,7 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
                   </td>
                   {!compact && <td className="py-2.5 px-2"><span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/20">{d.workflow_status}</span></td>}
                   <td className="py-2.5 px-2 text-right">
-                    <button onClick={() => setInspectDealId(d.id)} className="rounded-lg border border-yellow-500/60 text-yellow-400 px-2.5 py-1 text-[11px] font-semibold hover:bg-yellow-500/10">
+                    <button onClick={() => setInspectDealId(d.id)} className="rounded-lg btn-gold-outline px-2.5 py-1 text-[11px] font-semibold">
                       Inspect
                     </button>
                   </td>
@@ -343,12 +343,14 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
     <div className="flex min-h-screen">
       {/* Sidebar */}
       <aside className={`fixed md:sticky top-0 left-0 z-40 h-screen w-64 border-r border-[var(--border)] bg-[var(--bg-elev)] flex flex-col transition-transform ${sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}>
-        <div className="p-4 border-b border-[var(--border)] flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-yellow-400 to-amber-600 text-slate-950 font-extrabold text-xs flex items-center justify-center">WM</div>
-            <div>
-              <div className="font-bold text-sm">Wing Media</div>
-              <div className="text-[11px] text-slate-400">Gold Arbitrage &amp; Pricing</div>
+        <div className="p-4 border-b border-[var(--border)] flex items-center justify-between gap-2">
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="rounded-lg border border-[#C9A227]/35 bg-[#0B0804] px-2.5 py-1.5">
+              <img src="/brand/logo.png" alt="YourGold2Cash" className="h-8 w-auto object-contain" />
+            </div>
+            <div className="flex items-center justify-between text-[11px] px-0.5">
+              <span className="font-display font-bold text-[var(--accent)]">The Gold Exchange</span>
+              <a href="https://codeenvironment.xyz/gold2cash/" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-[var(--accent)] underline">Site</a>
             </div>
           </div>
           <button onClick={() => setSidebarOpen(false)} className="md:hidden p-1"><X className="w-4 h-4" /></button>
@@ -363,7 +365,7 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
                 key={item.key}
                 onClick={() => { setView(item.key); setSidebarOpen(false); }}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-left transition ${
-                  active ? "bg-yellow-500/15 text-yellow-400 font-semibold" : "text-slate-400 hover:bg-white/5 hover:text-[var(--text)]"
+                  active ? "bg-[#E7B452]/15 text-[var(--accent)] font-semibold border border-[#C9A227]/25" : "text-slate-400 hover:bg-[#E7B452]/5 hover:text-[var(--text)]"
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -386,20 +388,21 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
           <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-3 space-y-2">
             <div className="font-semibold text-xs truncate">{user.name}</div>
             <div className="flex gap-1.5">
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-yellow-500/15 text-yellow-400">{user.role.toUpperCase()}</span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E7B452]/15 text-[var(--accent)]">{user.role.toUpperCase()}</span>
               <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${user.mfa_enabled ? "bg-green-500/15 text-green-400" : "bg-amber-500/15 text-amber-400"}`}>
                 {user.mfa_enabled ? "MFA ON" : "MFA OFF"}
               </span>
             </div>
             <div className="flex gap-1.5 pt-1">
-              <button onClick={() => setShowSecurityModal(true)} className="flex-1 rounded-lg border border-[var(--border)] px-2 py-1 text-[11px] hover:bg-white/5 inline-flex items-center justify-center gap-1">
+              <button onClick={() => setShowSecurityModal(true)} className="flex-1 rounded-lg border border-[var(--border)] px-2 py-1 text-[11px] hover:bg-[#E7B452]/5 inline-flex items-center justify-center gap-1">
                 <Shield className="w-3 h-3" /> 2FA
               </button>
-              <button onClick={handleLogout} className="flex-1 rounded-lg border border-[var(--border)] px-2 py-1 text-[11px] hover:bg-white/5 inline-flex items-center justify-center gap-1">
+              <button onClick={handleLogout} className="flex-1 rounded-lg border border-[var(--border)] px-2 py-1 text-[11px] hover:bg-[#E7B452]/5 inline-flex items-center justify-center gap-1">
                 <LogOut className="w-3 h-3" /> Out
               </button>
             </div>
           </div>
+          <div className="text-center text-[10px] text-slate-400">© 2026 YourGold2Cash</div>
         </div>
       </aside>
 
@@ -409,10 +412,10 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
           <div className="flex items-center gap-3">
             <button onClick={() => setSidebarOpen(true)} className="md:hidden p-1.5 rounded-lg border border-[var(--border)]"><Menu className="w-4 h-4" /></button>
             <div>
-              <h2 className="font-bold text-base">{navItems.find((n) => n.key === view)?.label}</h2>
+              <h2 className="font-display font-bold text-lg tracking-wide">{navItems.find((n) => n.key === view)?.label}</h2>
               {rate && (
                 <div className="text-xs text-slate-400 flex flex-wrap gap-3 mt-0.5">
-                  <span>XAU: <strong className="text-yellow-400">{formatGbp(rate.xau_gbp_g)}/g</strong> ({formatGbp(rate.xau_gbp_oz)}/oz)</span>
+                  <span>XAU: <strong className="text-[var(--accent)]">{formatGbp(rate.xau_gbp_g)}/g</strong> ({formatGbp(rate.xau_gbp_oz)}/oz)</span>
                   <span>XAG: <strong>{formatGbp(rate.xag_gbp_g)}/g</strong></span>
                   <span>GBP/USD: <strong>{formatNum(rate.gbp_usd, 4)}</strong></span>
                   <span>GBP/EUR: <strong>{formatNum(rate.gbp_eur, 4)}</strong></span>
@@ -423,11 +426,11 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => setLightMode(!lightMode)} className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium hover:bg-white/5">Theme</button>
-            <button onClick={handleRefreshSpot} className="rounded-lg border border-yellow-500/60 text-yellow-400 px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-yellow-500/10">
+            <button onClick={() => setLightMode(!lightMode)} className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium hover:bg-[#E7B452]/5">Theme</button>
+            <button onClick={handleRefreshSpot} className="rounded-lg btn-gold-outline px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5">
               <RefreshCw className="w-3.5 h-3.5" /> Refresh Spot
             </button>
-            <button onClick={() => handlePollAll(true)} className="rounded-lg bg-gradient-to-r from-yellow-400 to-amber-600 text-slate-950 px-3.5 py-1.5 text-xs font-semibold">
+            <button onClick={() => handlePollAll(true)} className="rounded-lg btn-gold px-3.5 py-1.5 text-xs font-semibold">
               Poll Sources (Celery)
             </button>
           </div>
@@ -445,7 +448,7 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4">
                   <div className="text-[11px] uppercase tracking-wider text-slate-400">Gold (XAU) Spot</div>
-                  <div className="text-2xl font-bold text-yellow-400 mt-1">{formatGbp(overview.rate.xau_gbp_g)} <span className="text-xs text-slate-400">/g</span></div>
+                  <div className="text-2xl font-bold text-[var(--accent)] mt-1">{formatGbp(overview.rate.xau_gbp_g)} <span className="text-xs text-slate-400">/g</span></div>
                   <div className="text-xs text-slate-400 mt-1">{formatGbp(overview.rate.xau_gbp_oz)} / troy oz • {overview.rate.rate_age_label}</div>
                 </div>
                 <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4">
@@ -479,7 +482,7 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
                 <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4">
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="font-semibold text-sm">XAU/GBP Spot Trend</h3>
-                    <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400">{overview.rate.provider}</span>
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#E7B452]/15 text-[var(--accent)]">{overview.rate.provider}</span>
                   </div>
                   <SpotChart points={overview.history} />
                 </div>
@@ -521,7 +524,7 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                      <button type="submit" className="rounded-lg bg-gradient-to-r from-yellow-400 to-amber-600 text-slate-950 px-3.5 py-1.5 text-xs font-semibold">Calculate</button>
+                      <button type="submit" className="rounded-lg btn-gold px-3.5 py-1.5 text-xs font-semibold">Calculate</button>
                       {qcRes && (
                         <div className="text-xs">
                           Melt: <strong>{formatGbp(qcRes.melt_value_gbp)}</strong> • Payout: <strong>{formatGbp(qcRes.estimated_payout_gbp)}</strong> • Net:{" "}
@@ -538,7 +541,7 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-semibold text-sm">Top Arbitrage Opportunities</h3>
-                  <button onClick={() => setView("deals")} className="text-xs text-yellow-400 hover:underline">View All Deals &rarr;</button>
+                  <button onClick={() => setView("deals")} className="text-xs text-[var(--accent)] hover:underline">View All Deals &rarr;</button>
                 </div>
                 {renderDealsTable(overview.top_deals, true)}
               </div>
@@ -570,7 +573,7 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
                   Hide Plated Suspects
                 </label>
                 <div className="flex gap-2">
-                  <button onClick={() => loadView("deals")} className="rounded-lg bg-gradient-to-r from-yellow-400 to-amber-600 text-slate-950 px-3 py-1.5 text-xs font-semibold">Apply</button>
+                  <button onClick={() => loadView("deals")} className="rounded-lg btn-gold px-3 py-1.5 text-xs font-semibold">Apply</button>
                   <button onClick={() => { setDealFilters({ q: "", source_id: "", carat: "", confidence: "", min_profit: "", hide_plated: false, sort: "profit_desc" }); }} className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs">Reset</button>
                 </div>
               </div>
@@ -590,15 +593,15 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
                     <div className="text-xs text-slate-400">Provider: <strong>{pricingData.latest.provider}</strong> • Age: {pricingData.latest.rate_age_label} • Schedule: {pricingData.config.refresh_seconds}s</div>
                   </div>
                   <div className="flex gap-2">
-                    <button onClick={async () => { const r = await apiFetch<any>("/api/pricing/recalculate", { method: "POST" }); notify(`Recalculated ${r.updated} deals.`); }} className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs">Recalculate Deals</button>
-                    <button onClick={handleRefreshSpot} className="rounded-lg bg-gradient-to-r from-yellow-400 to-amber-600 text-slate-950 px-3.5 py-1.5 text-xs font-semibold">Fetch Latest Rates</button>
+                    <button onClick={async () => { try { const r = await apiFetch<any>("/api/pricing/recalculate", { method: "POST" }); notify(`Recalculated ${r.updated} deals.`); } catch (err: any) { notify(err.message, true); } }} className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs">Recalculate Deals</button>
+                    <button onClick={handleRefreshSpot} className="rounded-lg btn-gold px-3.5 py-1.5 text-xs font-semibold">Fetch Latest Rates</button>
                   </div>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead><tr className="border-b border-[var(--border)] text-left text-slate-400"><th>Metal</th><th className="text-right py-2">GBP / Oz</th><th className="text-right py-2">GBP / Gram</th><th className="text-right py-2">USD / Oz</th><th className="text-right py-2">EUR / Oz</th></tr></thead>
                     <tbody>
-                      <tr className="border-b border-[var(--border)]"><td className="py-2 font-semibold">Gold (XAU)</td><td className="text-right text-yellow-400 font-bold">{formatGbp(pricingData.latest.xau_gbp_oz)}</td><td className="text-right font-bold">{formatGbp(pricingData.latest.xau_gbp_g)}</td><td className="text-right">${formatNum(pricingData.latest.xau_gbp_oz * pricingData.latest.gbp_usd)}</td><td className="text-right">€{formatNum(pricingData.latest.xau_gbp_oz * pricingData.latest.gbp_eur)}</td></tr>
+                      <tr className="border-b border-[var(--border)]"><td className="py-2 font-semibold">Gold (XAU)</td><td className="text-right text-[var(--accent)] font-bold">{formatGbp(pricingData.latest.xau_gbp_oz)}</td><td className="text-right font-bold">{formatGbp(pricingData.latest.xau_gbp_g)}</td><td className="text-right">${formatNum(pricingData.latest.xau_gbp_oz * pricingData.latest.gbp_usd)}</td><td className="text-right">€{formatNum(pricingData.latest.xau_gbp_oz * pricingData.latest.gbp_eur)}</td></tr>
                       <tr className="border-b border-[var(--border)]"><td className="py-2 font-semibold">Silver (XAG)</td><td className="text-right">{formatGbp(pricingData.latest.xag_gbp_oz)}</td><td className="text-right">{formatGbp(pricingData.latest.xag_gbp_g)}</td><td className="text-right">${formatNum(pricingData.latest.xag_gbp_oz * pricingData.latest.gbp_usd)}</td><td className="text-right">€{formatNum(pricingData.latest.xag_gbp_oz * pricingData.latest.gbp_eur)}</td></tr>
                       <tr className="border-b border-[var(--border)]"><td className="py-2 font-semibold">Platinum (XPT)</td><td className="text-right">{formatGbp(pricingData.latest.xpt_gbp_oz)}</td><td className="text-right">{formatGbp(pricingData.latest.xpt_gbp_g)}</td><td className="text-right">${formatNum(pricingData.latest.xpt_gbp_oz * pricingData.latest.gbp_usd)}</td><td className="text-right">€{formatNum(pricingData.latest.xpt_gbp_oz * pricingData.latest.gbp_eur)}</td></tr>
                       <tr><td className="py-2 font-semibold">Palladium (XPD)</td><td className="text-right">{formatGbp(pricingData.latest.xpd_gbp_oz)}</td><td className="text-right">{formatGbp(pricingData.latest.xpd_gbp_g)}</td><td className="text-right">${formatNum(pricingData.latest.xpd_gbp_oz * pricingData.latest.gbp_usd)}</td><td className="text-right">€{formatNum(pricingData.latest.xpd_gbp_oz * pricingData.latest.gbp_eur)}</td></tr>
@@ -616,7 +619,7 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
                       {Object.values(pricingData.latest.carats as Record<string, any>).map((c) => (
                         <tr key={c.label} className="border-b border-[var(--border)]">
                           <td className="py-2 font-semibold">{c.label}</td><td className="text-right">{formatNum(c.purity * 100)}%</td>
-                          <td className="text-right text-yellow-400 font-bold">{formatGbp(c.per_g)}</td><td className="text-right">{formatGbp(c.per_oz)}</td>
+                          <td className="text-right text-[var(--accent)] font-bold">{formatGbp(c.per_g)}</td><td className="text-right">{formatGbp(c.per_oz)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -627,7 +630,7 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
                     <h3 className="font-semibold text-sm">Spot Rate History</h3>
                     <div className="flex gap-1">
                       {[24, 168, 720].map((h) => (
-                        <button key={h} onClick={() => setPricingHours(h)} className={`px-2 py-1 rounded text-xs ${pricingHours === h ? "bg-yellow-400 text-slate-950 font-semibold" : "border border-[var(--border)]"}`}>
+                        <button key={h} onClick={() => setPricingHours(h)} className={`px-2 py-1 rounded text-xs ${pricingHours === h ? "btn-gold font-semibold" : "border border-[var(--border)]"}`}>
                           {h === 24 ? "24h" : h === 168 ? "7d" : "30d"}
                         </button>
                       ))}
@@ -649,7 +652,7 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
                   ["purchased", "Purchased"],
                   ["dismissed", "Dismissed"],
                 ].map(([k, lbl]) => (
-                  <button key={k} onClick={() => setReviewTab(k)} className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${reviewTab === k ? "bg-yellow-500/20 text-yellow-400" : "text-slate-400 hover:bg-white/5"}`}>
+                  <button key={k} onClick={() => setReviewTab(k)} className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${reviewTab === k ? "bg-[#E7B452]/20 text-[var(--accent)]" : "text-slate-400 hover:bg-[#E7B452]/5"}`}>
                     {lbl}
                   </button>
                 ))}
@@ -681,7 +684,7 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
                     <input type="checkbox" disabled={!isAdmin} checked={thForm.alert_exclude_manual_review} onChange={(e) => setThForm({ ...thForm, alert_exclude_manual_review: e.target.checked })} />
                     Exclude Manual Review &amp; Plated Suspects from Automated Alerts
                   </label>
-                  {isAdmin && <button type="submit" className="rounded-lg bg-gradient-to-r from-yellow-400 to-amber-600 text-slate-950 px-3.5 py-1.5 text-xs font-semibold">Save Thresholds</button>}
+                  {isAdmin && <button type="submit" className="rounded-lg btn-gold px-3.5 py-1.5 text-xs font-semibold">Save Thresholds</button>}
                 </div>
               </form>
 
@@ -696,7 +699,7 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
                           notify(`Payout matrix saved. Recalculated ${r.recalculated} active deals.`);
                         } catch (err: any) { notify(err.message, true); }
                       }}
-                      className="rounded-lg bg-gradient-to-r from-yellow-400 to-amber-600 text-slate-950 px-3.5 py-1.5 text-xs font-semibold"
+                      className="rounded-lg btn-gold px-3.5 py-1.5 text-xs font-semibold"
                     >
                       Save Payout Schedule
                     </button>
@@ -715,7 +718,7 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
                           <tr key={rl.id} className="border-b border-[var(--border)]">
                             <td className="py-2">{rf?.name}</td>
                             <td className="font-semibold">{rl.metal}</td>
-                            <td><span className="px-2 py-0.5 rounded-full bg-yellow-500/15 text-yellow-400 font-semibold">{rl.carat}</span></td>
+                            <td><span className="px-2 py-0.5 rounded-full bg-[#E7B452]/15 text-[var(--accent)] font-semibold">{rl.carat}</span></td>
                             <td><input type="number" step="0.1" disabled={!isAdmin} value={rl.payout_pct} onChange={(e) => { const c = [...rulesEdit]; c[idx] = { ...rl, payout_pct: Number(e.target.value) }; setRulesEdit(c); }} className="w-24 rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-2 py-1" /></td>
                             <td><input type="number" step="0.5" disabled={!isAdmin} value={rl.testing_fee_gbp} onChange={(e) => { const c = [...rulesEdit]; c[idx] = { ...rl, testing_fee_gbp: Number(e.target.value) }; setRulesEdit(c); }} className="w-24 rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-2 py-1" /></td>
                           </tr>
@@ -740,10 +743,10 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
                     <button onClick={handlePlaywrightDemo} className="rounded-lg border border-sky-400/60 text-sky-300 px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-sky-500/10">
                       <Bot className="w-3.5 h-3.5" /> Run Playwright Chromium Scrape
                     </button>
-                    <button onClick={() => { setFeedForm({ source_id: String(sourcesData.sources.find((s: any) => s.code === "partner_feed")?.id || sourcesData.sources[0]?.id), format: "csv", content: "" }); setShowFeedModal(true); }} className="rounded-lg border border-yellow-500/60 text-yellow-400 px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5">
+                    <button onClick={() => { setFeedForm({ source_id: String(sourcesData.sources.find((s: any) => s.code === "partner_feed")?.id || sourcesData.sources[0]?.id), format: "csv", content: "" }); setShowFeedModal(true); }} className="rounded-lg btn-gold-outline px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5">
                       <Upload className="w-3.5 h-3.5" /> Import Partner Feed
                     </button>
-                    <button onClick={() => handlePollAll(false)} className="rounded-lg bg-gradient-to-r from-yellow-400 to-amber-600 text-slate-950 px-3.5 py-1.5 text-xs font-semibold">
+                    <button onClick={() => handlePollAll(false)} className="rounded-lg btn-gold px-3.5 py-1.5 text-xs font-semibold">
                       Poll Now (Sync)
                     </button>
                   </div>
@@ -786,13 +789,17 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
                               )}
                               <button
                                 onClick={async () => {
-                                  const r = await apiFetch<any>("/api/sources/poll", { method: "POST", body: JSON.stringify({ source_id: s.id, use_async_celery: false }) });
-                                  const first = r.results?.[0];
-                                  if (first?.status === "blocked" || first?.status === "error") notify(first.error, true);
-                                  else notify(`Poll finished (${first?.status || "ok"}).`);
-                                  loadView("sources");
+                                  try {
+                                    const r = await apiFetch<any>("/api/sources/poll", { method: "POST", body: JSON.stringify({ source_id: s.id, use_async_celery: false }) });
+                                    const first = r.results?.[0];
+                                    if (first?.status === "blocked" || first?.status === "error") notify(first.error, true);
+                                    else notify(`Poll finished (${first?.status || "ok"}).`);
+                                    loadView("sources");
+                                  } catch (err: any) {
+                                    notify(err.message, true);
+                                  }
                                 }}
-                                className="rounded border border-yellow-500/60 text-yellow-400 px-2 py-1 text-[11px]"
+                                className="rounded btn-gold-outline px-2 py-1 text-[11px]"
                               >
                                 Poll
                               </button>
@@ -855,18 +862,23 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
                       <p className="text-xs text-slate-400">Secrets are encrypted at rest in PostgreSQL and never exposed raw to the browser. Click any key field to type/paste (autofill protected).</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <button type="button" onClick={async () => { const r = await apiFetch<any>("/api/alerts/test-telegram", { method: "POST" }); notify(`Telegram test (${r.status}): ${r.message}`); loadView("alerts"); }} className="rounded-lg border border-yellow-500/60 text-yellow-400 px-3 py-1.5 text-xs font-semibold">
+                      <button type="button" onClick={async () => { try { const r = await apiFetch<any>("/api/alerts/test-telegram", { method: "POST" }); notify(`Telegram test (${r.status}): ${r.message}`); loadView("alerts"); } catch (err: any) { notify(err.message, true); } }} className="rounded-lg btn-gold-outline px-3 py-1.5 text-xs font-semibold">
                         Send Test Telegram
                       </button>
-                      <button type="button" onClick={async () => { const r = await apiFetch<any>("/api/alerts/dispatch-pending", { method: "POST" }); notify(`Dispatched qualifying deals: ${r.sent} sent, ${r.skipped} skipped, ${r.failed} failed.`, r.failed > 0); loadView("alerts"); }} className="rounded-lg border border-sky-400/60 text-sky-300 px-3 py-1.5 text-xs font-semibold">
+                      <button type="button" onClick={async () => { try { const r = await apiFetch<any>("/api/alerts/dispatch-pending", { method: "POST" }); notify(`Dispatched qualifying deals: ${r.sent} sent, ${r.skipped} skipped, ${r.failed} failed.`, r.failed > 0); loadView("alerts"); } catch (err: any) { notify(err.message, true); } }} className="rounded-lg border border-sky-400/60 text-sky-300 px-3 py-1.5 text-xs font-semibold">
                         Send Pending Deal Alerts
                       </button>
-                      <button type="submit" className="rounded-lg bg-gradient-to-r from-yellow-400 to-amber-600 text-slate-950 px-3.5 py-1.5 text-xs font-semibold">Save API Keys</button>
+                      <button type="submit" className="rounded-lg btn-gold px-3.5 py-1.5 text-xs font-semibold">Save API Keys</button>
                     </div>
                   </div>
                   {intForm.metals_provider === "simulator" && (intForm._placeholders?.metalpriceapi_key || intForm._placeholders?.goldapi_key) && (
                     <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-300">
                       Metals API key is saved, but <strong>Metals Provider</strong> is still set to <strong>Simulator Feed</strong>. Switch Metals Provider to <strong>MetalpriceAPI</strong> or <strong>GoldAPI.io</strong> and click Save API Keys + Refresh Spot for live market rates.
+                    </div>
+                  )}
+                  {intForm.ebay_environment === "sandbox" && intForm._placeholders?.ebay_client_id && (
+                    <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-300">
+                      eBay credentials are saved, but <strong>eBay Environment</strong> is set to <strong>eBay Sandbox</strong> (<code>api.sandbox.ebay.com</code>), which only holds synthetic test data and returns 0 live gold jewellery listings. Enter <strong>Production App Keys</strong> and switch to <strong>eBay Production</strong> + Save API Keys to fetch live deals.
                     </div>
                   )}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -935,7 +947,7 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4">
                 <div className="flex justify-between items-center mb-3">
                   <h3 className="font-semibold text-sm">Staff &amp; Admin Accounts</h3>
-                  <button onClick={() => setShowNewUserModal(true)} className="rounded-lg bg-gradient-to-r from-yellow-400 to-amber-600 text-slate-950 px-3 py-1.5 text-xs font-semibold">+ Create User</button>
+                  <button onClick={() => setShowNewUserModal(true)} className="rounded-lg btn-gold px-3 py-1.5 text-xs font-semibold">+ Create User</button>
                 </div>
                 <table className="w-full text-xs">
                   <thead><tr className="border-b border-[var(--border)] text-left text-slate-400"><th className="py-2">Name</th><th>Email</th><th>Role</th><th>MFA</th><th>Allowed IPs</th><th>Status</th><th className="text-right">Manage</th></tr></thead>
@@ -943,11 +955,11 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
                     {usersData.users.map((u: any) => (
                       <tr key={u.id} className="border-b border-[var(--border)]">
                         <td className="py-2 font-semibold">{u.name}</td><td>{u.email}</td>
-                        <td><span className="px-2 py-0.5 rounded-full bg-yellow-500/15 text-yellow-400 text-[10px] font-semibold">{u.role.toUpperCase()}</span></td>
+                        <td><span className="px-2 py-0.5 rounded-full bg-[#E7B452]/15 text-[var(--accent)] text-[10px] font-semibold">{u.role.toUpperCase()}</span></td>
                         <td><span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${u.mfa_enabled ? "bg-green-500/15 text-green-400" : "bg-amber-500/15 text-amber-400"}`}>{u.mfa_enabled ? "Enrolled" : "Not Set"}</span></td>
                         <td className="text-[11px] text-slate-400">{u.allowed_ips || "Any IP"}</td>
                         <td><span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${u.is_active ? "bg-green-500/15 text-green-400" : "bg-red-500/15 text-red-400"}`}>{u.is_active ? "Active" : "Disabled"}</span></td>
-                        <td className="text-right"><button onClick={() => { setEditUserObj(u); setEditUserForm({ role: u.role, is_active: u.is_active, allowed_ips: u.allowed_ips || "", new_password: "", reset_mfa: false }); }} className="rounded border border-yellow-500/60 text-yellow-400 px-2.5 py-1 text-[11px]">Manage</button></td>
+                        <td className="text-right"><button onClick={() => { setEditUserObj(u); setEditUserForm({ role: u.role, is_active: u.is_active, allowed_ips: u.allowed_ips || "", new_password: "", reset_mfa: false }); }} className="rounded btn-gold-outline px-2.5 py-1 text-[11px]">Manage</button></td>
                       </tr>
                     ))}
                   </tbody>
@@ -1008,12 +1020,12 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
                 </select>
               </div>
               <div className="flex justify-end">
-                <button type="button" onClick={() => setFeedForm({ ...feedForm, format: "csv", content: 'lot_number,title,description,currency,ask_price,shipping,buyer_premium_pct,carat,weight_g,listing_url\nLOT-901,"22ct Gold Wedding Band 916","Solid 22ct hallmarked 916, net weight 11.4g",GBP,510,12,15,22ct,11.4,http://localhost:3000#lot-901' })} className="text-yellow-400 hover:underline">
+                <button type="button" onClick={() => setFeedForm({ ...feedForm, format: "csv", content: 'lot_number,title,description,currency,ask_price,shipping,buyer_premium_pct,carat,weight_g,listing_url\nLOT-901,"22ct Gold Wedding Band 916","Solid 22ct hallmarked 916, net weight 11.4g",GBP,510,12,15,22ct,11.4,http://localhost:3000#lot-901' })} className="text-[var(--accent)] hover:underline">
                   Load Sample CSV
                 </button>
               </div>
               <textarea rows={7} value={feedForm.content} onChange={(e) => setFeedForm({ ...feedForm, content: e.target.value })} className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] p-2.5 font-mono" />
-              <button type="submit" className="w-full rounded-lg bg-gradient-to-r from-yellow-400 to-amber-600 text-slate-950 py-2 font-semibold">Parse &amp; Ingest Lots</button>
+              <button type="submit" className="w-full rounded-lg btn-gold py-2 font-semibold">Parse &amp; Ingest Lots</button>
             </form>
           </div>
         </div>
@@ -1040,7 +1052,7 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
               <input required type="password" minLength={8} placeholder="Password (8+ chars)" value={newUser.password} onChange={(e) => setNewUser({ ...newUser, password: e.target.value })} className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-2" />
               <select value={newUser.role} onChange={(e) => setNewUser({ ...newUser, role: e.target.value })} className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-2"><option value="staff">Staff</option><option value="admin">Admin</option></select>
               <input placeholder="Allowed IPs/CIDRs (optional)" value={newUser.allowed_ips} onChange={(e) => setNewUser({ ...newUser, allowed_ips: e.target.value })} className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-2" />
-              <button type="submit" className="w-full rounded-lg bg-gradient-to-r from-yellow-400 to-amber-600 text-slate-950 py-2 font-semibold">Create User</button>
+              <button type="submit" className="w-full rounded-lg btn-gold py-2 font-semibold">Create User</button>
             </form>
           </div>
         </div>
@@ -1067,7 +1079,7 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
               <input placeholder="Allowed IPs (blank = unrestricted)" value={editUserForm.allowed_ips} onChange={(e) => setEditUserForm({ ...editUserForm, allowed_ips: e.target.value })} className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-2" />
               <input type="password" placeholder="New password (optional)" value={editUserForm.new_password} onChange={(e) => setEditUserForm({ ...editUserForm, new_password: e.target.value })} className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-2" />
               <label className="flex items-center gap-2"><input type="checkbox" checked={editUserForm.reset_mfa} onChange={(e) => setEditUserForm({ ...editUserForm, reset_mfa: e.target.checked })} /> Reset TOTP MFA</label>
-              <button type="submit" className="w-full rounded-lg bg-gradient-to-r from-yellow-400 to-amber-600 text-slate-950 py-2 font-semibold">Save Changes</button>
+              <button type="submit" className="w-full rounded-lg btn-gold py-2 font-semibold">Save Changes</button>
             </form>
           </div>
         </div>

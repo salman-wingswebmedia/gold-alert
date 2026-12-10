@@ -34,7 +34,7 @@ def format_telegram_html(listing: Listing, source_name: str) -> str:
     prem_note = f" + Buyer Prem £{prem_gbp}" if listing.buyer_premium_gbp > 0 else ""
 
     return "\n".join([
-        f"<b>GOLD ARBITRAGE ALERT (+£{profit} | {margin}%)</b>",
+        f"<b>YOURGOLD2CASH ARBITRAGE ALERT (+£{profit} | {margin}%)</b>",
         "",
         f"<b>Item:</b> {html.escape(listing.title)}",
         f"<b>Source:</b> {html.escape(source_name)}",
@@ -108,7 +108,7 @@ def send_telegram_test(db: Session) -> dict:
     tg_token = str(get_setting(db, "telegram_bot_token", "") or "").strip()
     tg_chat = str(get_setting(db, "telegram_chat_id", "") or "").strip()
     now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    msg_html = f"<b>Wing Media Test Alert</b>\nTelegram Bot integration operational.\nTimestamp: {now_str}"
+    msg_html = f"<b>YourGold2Cash • The Gold Exchange Test Alert</b>\nTelegram Bot integration operational.\nTimestamp: {now_str}"
 
     status = "simulated"
     resp_text = "Simulated test alert logged (enter Bot Token & Chat ID to dispatch to live Telegram)."

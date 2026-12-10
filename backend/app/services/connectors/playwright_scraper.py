@@ -42,7 +42,7 @@ ANTI_BOT_MARKERS = (
 )
 
 
-def _check_robots_allowed(target_url: str, user_agent: str = "WingMediaBot") -> bool:
+def _check_robots_allowed(target_url: str, user_agent: str = "YourGold2CashBot") -> bool:
     parsed = urlparse(target_url)
     if parsed.scheme not in ("http", "https") or not parsed.netloc:
         return False
@@ -80,7 +80,7 @@ def run_playwright_collection(
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        context = browser.new_context(user_agent="WingMedia-ComplianceScraper/1.0")
+        context = browser.new_context(user_agent="YourGold2Cash-ComplianceScraper/1.0")
         page = context.new_page()
 
         try:

@@ -1,19 +1,19 @@
-# Wing Media — Gold Jewellery Arbitrage Alert & Dynamic Metals Pricing Platform
+# YourGold2Cash • The Gold Exchange — Gold Arbitrage & Dynamic Metals Pricing Platform
 
-Full enterprise architecture built to match the **Gold Jewellery Arbitrage Alert & Dynamic Metals Pricing Platform** specification:
+Platform tailored for **[YourGold2Cash / The Gold Exchange](https://codeenvironment.xyz/gold2cash/)** (`Gold Jewellery Arbitrage Alert & Dynamic Metals Pricing`):
 
 | Layer | Technology | Location / Endpoint |
 | --- | --- | --- |
-| **Website / Dashboard** | React 19 + Next.js 15 + TypeScript + Tailwind CSS | [frontend/](file:///c:/xampp/htdocs/gold-alert/frontend) (`http://localhost:3000`) |
-| **Backend API** | Python 3.12 + FastAPI + SQLAlchemy 2 + Pydantic v2 | [backend/](file:///c:/xampp/htdocs/gold-alert/backend) (`http://127.0.0.1:8000/docs`) |
+| **Website / Dashboard** | React 19 + Next.js 15 + TypeScript + Tailwind CSS | [frontend/](frontend) (`http://localhost:3000`) |
+| **Backend API** | Python 3.12 + FastAPI + SQLAlchemy 2 + Pydantic v2 | [backend/](backend) (`http://127.0.0.1:8000/docs`) |
 | **Database** | PostgreSQL 17 (`gold_alert`) | `127.0.0.1:5432` |
-| **Scraping** | Python Playwright (Headless Chromium + Compliance Gatekeeper) | [playwright_scraper.py](file:///c:/xampp/htdocs/gold-alert/backend/app/services/connectors/playwright_scraper.py) |
-| **Background Jobs** | Redis 8 + Celery Worker & Beat Scheduler | [celery_app.py](file:///c:/xampp/htdocs/gold-alert/backend/app/workers/celery_app.py) |
-| **Live Metals & FX** | MetalpriceAPI / GoldAPI.io (+ ExchangeRate-API & Simulator fallback) | [pricing.py](file:///c:/xampp/htdocs/gold-alert/backend/app/services/pricing.py) |
-| **Notifications** | Telegram Bot API (+ Simulator mode) | [alerts.py](file:///c:/xampp/htdocs/gold-alert/backend/app/services/alerts.py) |
-| **Login Security** | Bcrypt + HttpOnly JWT + TOTP 2FA QR + RBAC (Admin/Staff) + Audit Logs | [security.py](file:///c:/xampp/htdocs/gold-alert/backend/app/security.py) |
+| **Scraping** | Python Playwright (Headless Chromium + Compliance Gatekeeper) | [playwright_scraper.py](backend/app/services/connectors/playwright_scraper.py) |
+| **Background Jobs** | Redis 8 + Celery Worker & Beat Scheduler | [celery_app.py](backend/app/workers/celery_app.py) |
+| **Live Metals & FX** | MetalpriceAPI / GoldAPI.io (+ ExchangeRate-API & Simulator fallback) | [pricing.py](backend/app/services/pricing.py) |
+| **Notifications** | Telegram Bot API (+ Simulator mode) | [alerts.py](backend/app/services/alerts.py) |
+| **Login Security** | Bcrypt + HttpOnly JWT + TOTP 2FA QR + RBAC (Admin/Staff) + Audit Logs | [security.py](backend/app/security.py) |
 
-> *Note:* The earlier PHP/MySQL XAMPP prototype is preserved in [legacy-php/](file:///c:/xampp/htdocs/gold-alert/legacy-php).
+> *Note:* The earlier PHP/MySQL XAMPP prototype is preserved in [legacy-php/](legacy-php).
 
 ## Quick Start
 

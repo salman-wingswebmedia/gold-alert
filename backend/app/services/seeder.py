@@ -19,14 +19,14 @@ def ensure_seeded(db: Session) -> dict:
     if db.query(User).count() == 0:
         db.add_all([
             User(
-                name="Wing Media Admin",
+                name="YourGold2Cash Admin",
                 email="admin@wingmedia.local",
                 password_hash=hash_password("WingAdmin!2026"),
                 role="admin",
                 is_active=True,
             ),
             User(
-                name="Wing Media Staff",
+                name="YourGold2Cash Staff",
                 email="staff@wingmedia.local",
                 password_hash=hash_password("WingStaff!2026"),
                 role="staff",

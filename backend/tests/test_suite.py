@@ -150,17 +150,68 @@ def test_api_health_auth_rbac_and_flows(client: TestClient):
     assert pw.status_code == 200
     assert pw.json()["stats"]["fetched"] == 3
 
-    # Manual override on non-plated deal
+    # Manual override on non-plated deal (restored afterward so live DB deals stay intact)
+    from app.models import DealOverride, Listing
     non_plated = next(d for d in deals if not d["is_plated_suspect"])
-    ovr = client.post(f"/api/deals/{non_plated['id']}/override", json={
-        "stated_carat": "18ct",
-        "gross_weight_g": 25.0,
-        "stone_deduction_g": 0.4,
-        "confidence_status": "explicit",
-        "reason": "Pytest verification override",
-    })
-    assert ovr.status_code == 200
-    assert abs(ovr.json()["deal"]["net_gold_weight_g"] - 24.6) < 0.01
+    snap_db = SessionLocal()
+    orig_row = snap_db.get(Listing, non_plated["id"])
+    orig_snapshot = {
+        "stated_carat": orig_row.stated_carat,
+        "fineness_mark": orig_row.fineness_mark,
+        "purity_fraction": orig_row.purity_fraction,
+        "gross_weight_g": orig_row.gross_weight_g,
+        "stone_deduction_g": orig_row.stone_deduction_g,
+        "net_gold_weight_g": orig_row.net_gold_weight_g,
+        "confidence_status": orig_row.confidence_status,
+        "is_manually_overridden": orig_row.is_manually_overridden,
+        "refiner_payout_pct": orig_row.refiner_payout_pct,
+    }
+    snap_db.close()
+
+    try:
+        ovr = client.post(f"/api/deals/{non_plated['id']}/override", json={
+            "stated_carat": "18ct",
+            "gross_weight_g": 25.0,
+            "stone_deduction_g": 0.4,
+            "confidence_status": "explicit",
+            "reason": "Pytest verification override",
+        })
+        assert ovr.status_code == 200
+        assert abs(ovr.json()["deal"]["net_gold_weight_g"] - 24.6) < 0.01
+    finally:
+        restore_db = SessionLocal()
+        try:
+            row = restore_db.get(Listing, non_plated["id"])
+            if row:
+                for k, v in orig_snapshot.items():
+                    setattr(row, k, v)
+                calc = calculate_deal(restore_db, {
+                    "native_currency": row.native_currency,
+                    "ask_price_native": row.ask_price_native,
+                    "shipping_native": row.shipping_native,
+                    "buyer_premium_native": row.buyer_premium_native,
+                    "taxes_native": row.taxes_native,
+                    "testing_refining_cost_gbp": row.testing_refining_cost_gbp,
+                    "other_costs_gbp": row.other_costs_gbp,
+                    "stated_carat": row.stated_carat,
+                    "purity_fraction": row.purity_fraction,
+                    "net_gold_weight_g": row.net_gold_weight_g,
+                    "is_plated_suspect": row.is_plated_suspect,
+                    "refiner_id": row.refiner_id,
+                })
+                row.fine_gold_grams = calc["fine_gold_grams"]
+                row.melt_value_gbp = calc["melt_value_gbp"]
+                row.refiner_payout_pct = calc["refiner_payout_pct"]
+                row.estimated_payout_gbp = calc["estimated_payout_gbp"]
+                row.estimated_profit_gbp = calc["estimated_profit_gbp"]
+                row.margin_pct = calc["margin_pct"]
+            restore_db.query(DealOverride).filter(
+                DealOverride.listing_id == non_plated["id"],
+                DealOverride.reason == "Pytest verification override",
+            ).delete()
+            restore_db.commit()
+        finally:
+            restore_db.close()
 
     # MFA QR setup endpoint
     mfa = client.post("/api/auth/mfa/setup")

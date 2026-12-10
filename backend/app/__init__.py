@@ -1,1 +1,1 @@
-# Wing Media FastAPI Backend Package
+# YourGold2Cash (The Gold Exchange) FastAPI Backend Package
