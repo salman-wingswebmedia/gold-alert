@@ -31,9 +31,22 @@ def fetch_ebay_listings(db: Session, source_code: str, marketplace_id: str, sear
                 headers={"Content-Type": "application/x-www-form-urlencoded", "Authorization": f"Basic {basic_auth}"},
                 data={"grant_type": "client_credentials", "scope": "https://api.ebay.com/oauth/api_scope"},
             )
-            tok_resp.raise_for_status()
         except httpx.TimeoutException as exc:
             raise RuntimeError(f"Connection to {base_url} timed out (verify network/VPN access to eBay API).") from exc
+        if tok_resp.status_code >= 400:
+            err_msg = f"HTTP {tok_resp.status_code}"
+            try:
+                err_json = tok_resp.json()
+                err_code = err_json.get("error") or ""
+                err_desc = err_json.get("error_description") or ""
+                if err_code or err_desc:
+                    err_msg = f"{tok_resp.status_code} {err_code}: {err_desc}".strip(": ")
+            except Exception:
+                pass
+            raise RuntimeError(
+                f"eBay OAuth failed ({err_msg}). Verify your {env} App ID & Cert ID in Alerts & API Vault "
+                "and ensure the Production keyset is active on developer.ebay.com."
+            )
         token = tok_resp.json().get("access_token")
         if not token:
             raise RuntimeError("Missing eBay access_token in OAuth response")
