@@ -1,0 +1,262 @@
+-- Gold Jewellery Arbitrage Alert & Dynamic Metals Pricing Platform
+-- MariaDB / MySQL Schema
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+CREATE TABLE IF NOT EXISTS `users` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(120) NOT NULL,
+  `email` VARCHAR(190) NOT NULL,
+  `password_hash` VARCHAR(255) NOT NULL,
+  `role` ENUM('admin', 'staff') NOT NULL DEFAULT 'staff',
+  `mfa_enabled` TINYINT(1) NOT NULL DEFAULT 0,
+  `mfa_secret_enc` TEXT NULL,
+  `mfa_recovery_codes_hash` TEXT NULL,
+  `allowed_ips` TEXT NULL COMMENT 'Comma-separated exact IPs or CIDR ranges',
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `session_version` INT UNSIGNED NOT NULL DEFAULT 1,
+  `failed_login_attempts` INT UNSIGNED NOT NULL DEFAULT 0,
+  `locked_until` DATETIME NULL,
+  `last_login_at` DATETIME NULL,
+  `last_login_ip` VARCHAR(64) NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_users_email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `system_settings` (
+  `setting_key` VARCHAR(100) NOT NULL,
+  `setting_value` TEXT NULL,
+  `is_secret` TINYINT(1) NOT NULL DEFAULT 0,
+  `value_type` ENUM('string', 'number', 'boolean', 'json') NOT NULL DEFAULT 'string',
+  `description` VARCHAR(255) NULL,
+  `updated_by` INT UNSIGNED NULL,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`setting_key`),
+  CONSTRAINT `fk_settings_user` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `metal_rate_history` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `provider` VARCHAR(80) NOT NULL,
+  `base_currency` CHAR(3) NOT NULL DEFAULT 'GBP',
+  `xau_gbp_oz` DECIMAL(14,4) NOT NULL,
+  `xag_gbp_oz` DECIMAL(14,4) NOT NULL,
+  `xpt_gbp_oz` DECIMAL(14,4) NOT NULL,
+  `xpd_gbp_oz` DECIMAL(14,4) NOT NULL,
+  `xau_gbp_g` DECIMAL(14,4) NOT NULL,
+  `xag_gbp_g` DECIMAL(14,4) NOT NULL,
+  `xpt_gbp_g` DECIMAL(14,4) NOT NULL,
+  `xpd_gbp_g` DECIMAL(14,4) NOT NULL,
+  `gbp_usd` DECIMAL(10,6) NOT NULL,
+  `gbp_eur` DECIMAL(10,6) NOT NULL,
+  `carat_9_gbp_g` DECIMAL(12,4) NOT NULL,
+  `carat_14_gbp_g` DECIMAL(12,4) NOT NULL,
+  `carat_18_gbp_g` DECIMAL(12,4) NOT NULL,
+  `carat_21_gbp_g` DECIMAL(12,4) NOT NULL,
+  `carat_22_gbp_g` DECIMAL(12,4) NOT NULL,
+  `carat_24_gbp_g` DECIMAL(12,4) NOT NULL,
+  `is_simulated` TINYINT(1) NOT NULL DEFAULT 0,
+  `status` ENUM('ok', 'fallback', 'error') NOT NULL DEFAULT 'ok',
+  `error_message` TEXT NULL,
+  `raw_payload` MEDIUMTEXT NULL,
+  `fetched_at` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_metal_rates_fetched` (`fetched_at`),
+  KEY `idx_metal_rates_provider` (`provider`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `refiners` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(120) NOT NULL,
+  `code` VARCHAR(50) NOT NULL,
+  `is_default` TINYINT(1) NOT NULL DEFAULT 0,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `notes` TEXT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_refiner_code` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `refiner_payout_rules` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `refiner_id` INT UNSIGNED NOT NULL,
+  `metal` ENUM('XAU', 'XAG', 'XPT', 'XPD') NOT NULL DEFAULT 'XAU',
+  `carat` VARCHAR(16) NOT NULL,
+  `payout_pct` DECIMAL(6,3) NOT NULL,
+  `testing_fee_gbp` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  `updated_by` INT UNSIGNED NULL,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_refiner_metal_carat` (`refiner_id`, `metal`, `carat`),
+  CONSTRAINT `fk_payout_refiner` FOREIGN KEY (`refiner_id`) REFERENCES `refiners` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_payout_user` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `sources` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `code` VARCHAR(60) NOT NULL,
+  `name` VARCHAR(120) NOT NULL,
+  `website_url` VARCHAR(255) NOT NULL,
+  `country_site` VARCHAR(32) NOT NULL DEFAULT 'UK',
+  `integration_type` ENUM('official_api', 'partner_feed', 'manual_import', 'candidate_restricted') NOT NULL,
+  `permission_status` ENUM('approved', 'pending_approval', 'partner_required', 'restricted_by_terms') NOT NULL,
+  `is_enabled` TINYINT(1) NOT NULL DEFAULT 0,
+  `search_terms_json` TEXT NULL,
+  `rate_limit_rpm` INT UNSIGNED NOT NULL DEFAULT 30,
+  `default_buyer_premium_pct` DECIMAL(6,2) NOT NULL DEFAULT 0.00,
+  `default_tax_pct` DECIMAL(6,2) NOT NULL DEFAULT 0.00,
+  `compliance_notes` TEXT NULL,
+  `last_run_at` DATETIME NULL,
+  `last_status` ENUM('never', 'success', 'warning', 'error', 'blocked') NOT NULL DEFAULT 'never',
+  `last_error` TEXT NULL,
+  `listings_total` INT UNSIGNED NOT NULL DEFAULT 0,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_source_code` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `listings` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `source_id` INT UNSIGNED NOT NULL,
+  `external_listing_id` VARCHAR(120) NOT NULL,
+  `lot_number` VARCHAR(60) NULL,
+  `dedup_hash` CHAR(64) NOT NULL,
+  `seller_or_house` VARCHAR(160) NULL,
+  `title` VARCHAR(500) NOT NULL,
+  `description` MEDIUMTEXT NULL,
+  `listing_url` VARCHAR(1000) NULL,
+  `image_url` VARCHAR(1000) NULL,
+  `extra_images_json` TEXT NULL,
+  `category` VARCHAR(120) NULL,
+  `availability_status` ENUM('active', 'ended', 'sold', 'unknown') NOT NULL DEFAULT 'active',
+  `auction_end_time` DATETIME NULL,
+  `quantity` INT UNSIGNED NOT NULL DEFAULT 1,
+  `native_currency` CHAR(3) NOT NULL DEFAULT 'GBP',
+  `ask_price_native` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  `shipping_native` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  `buyer_premium_native` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  `taxes_native` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  `ask_price_gbp` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  `shipping_gbp` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  `buyer_premium_gbp` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  `taxes_gbp` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  `testing_refining_cost_gbp` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  `other_costs_gbp` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  `stated_carat` VARCHAR(16) NULL,
+  `fineness_mark` VARCHAR(32) NULL,
+  `purity_fraction` DECIMAL(7,5) NULL,
+  `gross_weight_g` DECIMAL(10,3) NULL,
+  `stone_deduction_g` DECIMAL(10,3) NOT NULL DEFAULT 0.000,
+  `net_gold_weight_g` DECIMAL(10,3) NULL,
+  `purity_evidence` VARCHAR(500) NULL,
+  `weight_evidence` VARCHAR(500) NULL,
+  `confidence_status` ENUM('explicit', 'parsed', 'ai_inferred', 'manual_review') NOT NULL DEFAULT 'manual_review',
+  `confidence_score` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  `is_plated_suspect` TINYINT(1) NOT NULL DEFAULT 0,
+  `plated_flags_json` TEXT NULL,
+  `has_non_gold_components` TINYINT(1) NOT NULL DEFAULT 0,
+  `non_gold_flags_json` TEXT NULL,
+  `review_reasons_json` TEXT NULL,
+  `fine_gold_grams` DECIMAL(12,4) NULL,
+  `melt_value_gbp` DECIMAL(12,2) NULL,
+  `refiner_id` INT UNSIGNED NULL,
+  `refiner_payout_pct` DECIMAL(6,3) NULL,
+  `estimated_payout_gbp` DECIMAL(12,2) NULL,
+  `total_cost_gbp` DECIMAL(12,2) NULL,
+  `estimated_profit_gbp` DECIMAL(12,2) NULL,
+  `margin_pct` DECIMAL(8,2) NULL,
+  `rate_snapshot_id` BIGINT UNSIGNED NULL,
+  `workflow_status` ENUM('new', 'watchlist', 'verified', 'dismissed', 'purchased') NOT NULL DEFAULT 'new',
+  `is_manually_overridden` TINYINT(1) NOT NULL DEFAULT 0,
+  `staff_notes` TEXT NULL,
+  `purchased_price_gbp` DECIMAL(12,2) NULL,
+  `purchased_at` DATETIME NULL,
+  `alert_sent` TINYINT(1) NOT NULL DEFAULT 0,
+  `alert_sent_at` DATETIME NULL,
+  `first_seen_at` DATETIME NOT NULL,
+  `last_seen_at` DATETIME NOT NULL,
+  `last_checked_at` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_source_listing` (`source_id`, `external_listing_id`),
+  KEY `idx_listings_dedup` (`dedup_hash`),
+  KEY `idx_listings_profit` (`estimated_profit_gbp`),
+  KEY `idx_listings_confidence` (`confidence_status`),
+  KEY `idx_listings_workflow` (`workflow_status`),
+  KEY `idx_listings_availability` (`availability_status`),
+  CONSTRAINT `fk_listings_source` FOREIGN KEY (`source_id`) REFERENCES `sources` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_listings_refiner` FOREIGN KEY (`refiner_id`) REFERENCES `refiners` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_listings_rate` FOREIGN KEY (`rate_snapshot_id`) REFERENCES `metal_rate_history` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `deal_overrides` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `listing_id` BIGINT UNSIGNED NOT NULL,
+  `user_id` INT UNSIGNED NOT NULL,
+  `field_changes_json` TEXT NOT NULL,
+  `reason` VARCHAR(500) NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_overrides_listing` (`listing_id`),
+  CONSTRAINT `fk_override_listing` FOREIGN KEY (`listing_id`) REFERENCES `listings` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_override_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `alert_logs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `listing_id` BIGINT UNSIGNED NULL,
+  `channel` ENUM('telegram', 'whatsapp', 'sms', 'test') NOT NULL DEFAULT 'telegram',
+  `recipient` VARCHAR(120) NULL,
+  `message_text` TEXT NOT NULL,
+  `profit_gbp_at_alert` DECIMAL(12,2) NULL,
+  `margin_pct_at_alert` DECIMAL(8,2) NULL,
+  `delivery_status` ENUM('sent', 'simulated', 'failed', 'skipped') NOT NULL,
+  `provider_response` TEXT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_alerts_created` (`created_at`),
+  CONSTRAINT `fk_alerts_listing` FOREIGN KEY (`listing_id`) REFERENCES `listings` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `scraper_runs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `source_id` INT UNSIGNED NULL,
+  `run_type` ENUM('manual', 'scheduled', 'feed_import', 'simulator') NOT NULL DEFAULT 'manual',
+  `triggered_by` INT UNSIGNED NULL,
+  `status` ENUM('running', 'success', 'warning', 'error', 'blocked') NOT NULL DEFAULT 'running',
+  `listings_fetched` INT UNSIGNED NOT NULL DEFAULT 0,
+  `listings_created` INT UNSIGNED NOT NULL DEFAULT 0,
+  `listings_updated` INT UNSIGNED NOT NULL DEFAULT 0,
+  `alerts_triggered` INT UNSIGNED NOT NULL DEFAULT 0,
+  `duration_ms` INT UNSIGNED NOT NULL DEFAULT 0,
+  `rate_limit_remaining` INT NULL,
+  `error_message` TEXT NULL,
+  `started_at` DATETIME NOT NULL,
+  `finished_at` DATETIME NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_runs_started` (`started_at`),
+  CONSTRAINT `fk_runs_source` FOREIGN KEY (`source_id`) REFERENCES `sources` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_runs_user` FOREIGN KEY (`triggered_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `audit_logs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` INT UNSIGNED NULL,
+  `user_email` VARCHAR(190) NULL,
+  `action` VARCHAR(100) NOT NULL,
+  `entity_type` VARCHAR(80) NULL,
+  `entity_id` VARCHAR(80) NULL,
+  `ip_address` VARCHAR(64) NULL,
+  `user_agent` VARCHAR(255) NULL,
+  `details_json` TEXT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_audit_created` (`created_at`),
+  KEY `idx_audit_action` (`action`),
+  CONSTRAINT `fk_audit_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET FOREIGN_KEY_CHECKS = 1;

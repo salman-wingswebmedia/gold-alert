@@ -1,0 +1,22 @@
+Options -Indexes
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct web access to internal directories and sensitive files
+    RewriteRule ^(app|config|sql|storage)/ - [F,L,NC]
+    RewriteRule ^\.env - [F,L,NC]
+    RewriteRule ^composer\.(json|lock)$ - [F,L,NC]
+
+    # Route /api/... to api.php?route=...
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^api/?(.*)$ api.php?route=$1 [QSA,L]
+</IfModule>
