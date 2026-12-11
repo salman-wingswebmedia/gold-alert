@@ -69,6 +69,14 @@ def test_parser_and_calculator():
     assert not p6["has_non_gold_components"]
     assert p6["confidence_status"] == "parsed"
 
+    p7 = parse_listing({"title": "18K Gold Scrap with Stones ~ 8.80 Grams", "description": "All pieces 18K. Total weight includes stones."})
+    assert p7["has_non_gold_components"] is True
+    assert p7["confidence_status"] == "manual_review"
+
+    p8 = parse_listing({"title": "14ct Gold Bracelet 24.7g", "description": "Stamped 585, weight 24.7g. MainStone: No Stone."})
+    assert not p8["has_non_gold_components"]
+    assert p8["confidence_status"] == "parsed"
+
     db = SessionLocal()
     try:
         class FakeRate:

@@ -34,6 +34,9 @@ NON_GOLD_PATTERNS: dict[str, re.Pattern] = {
     "gemstone": re.compile(r"\b(?:diamond(?!\s*-?\s*cut)s?|sapphire|ruby|emerald|opal|pearl|amethyst|topaz|garnet|aquamarine|tanzanite|peridot|tourmaline|cz|cubic\s+zirconia|turquoise|onyx|cameo|jade|coral)\b", re.I),
     "watch/mech": re.compile(r"\b(?:watch(?!\s*(?:chain|fob|bar|link))|movement|quartz|mechanical|calibre|battery|spring\s+ring\s+steel|steel\s+pin)\b", re.I),
 }
+GENERIC_STONE_RE = re.compile(r"\b(?:gem\s*stones?|stones?)\b", re.I)
+_STONE_NEG_BEFORE_RE = re.compile(r"(?:^|\b)(?:no|without|zero|0)\s*$", re.I)
+_STONE_NEG_AFTER_RE = re.compile(r"^\s*(?:removed|missing|free|none)\b", re.I)
 
 CARAT_MAP: dict[str, tuple[str, str, float]] = {
     "9ct": ("9ct", "375", 0.37500), "9k": ("9ct", "375", 0.37500), "9kt": ("9ct", "375", 0.37500), "375": ("9ct", "375", 0.37500),
@@ -155,6 +158,14 @@ def parse_listing(raw: dict, db: Session | None = None) -> dict:
             tok = m.group(0).lower()
             if tok not in non_gold_flags:
                 non_gold_flags.append(tok)
+    for m in GENERIC_STONE_RE.finditer(combined):
+        before = combined[max(0, m.start() - 16) : m.start()]
+        after = combined[m.end() : m.end() + 16]
+        if _STONE_NEG_BEFORE_RE.search(before) or _STONE_NEG_AFTER_RE.search(after):
+            continue
+        tok = m.group(0).lower()
+        if tok not in non_gold_flags:
+            non_gold_flags.append(tok)
     has_non_gold = len(non_gold_flags) > 0
 
     stated_carat: str | None = None
