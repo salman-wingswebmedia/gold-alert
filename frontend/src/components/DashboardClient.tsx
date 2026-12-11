@@ -25,9 +25,15 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
   const [overview, setOverview] = useState<any>(null);
   const [deals, setDeals] = useState<Deal[]>([]);
   const [dealFilters, setDealFilters] = useState({ q: "", source_id: "", carat: "", confidence: "", min_profit: "", hide_plated: false, sort: "profit_desc" });
+  const [dealsPage, setDealsPage] = useState(1);
+  const [dealsPageSize, setDealsPageSize] = useState(25);
+  const [dealsPagination, setDealsPagination] = useState({ page: 1, page_size: 25, total: 0, total_pages: 1, has_prev: false, has_next: false });
   const [pricingData, setPricingData] = useState<any>(null);
   const [pricingHours, setPricingHours] = useState(168);
   const [reviewTab, setReviewTab] = useState("manual_review");
+  const [reviewPage, setReviewPage] = useState(1);
+  const [reviewPageSize, setReviewPageSize] = useState(25);
+  const [reviewPagination, setReviewPagination] = useState({ page: 1, page_size: 25, total: 0, total_pages: 1, has_prev: false, has_next: false });
   const [refinerData, setRefinerData] = useState<any>(null);
   const [sourcesData, setSourcesData] = useState<any>(null);
   const [alertsData, setAlertsData] = useState<any>(null);
@@ -96,16 +102,24 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
         if (dealFilters.min_profit) usp.set("min_profit", dealFilters.min_profit);
         if (dealFilters.hide_plated) usp.set("hide_plated", "true");
         usp.set("sort", dealFilters.sort);
+        usp.set("page", String(dealsPage));
+        usp.set("page_size", String(dealsPageSize));
         const [dRes, sRes] = await Promise.all([apiFetch<any>(`/api/deals?${usp}`), apiFetch<any>("/api/sources")]);
         setDeals(dRes.deals);
+        if (dRes.pagination) setDealsPagination(dRes.pagination);
         setSourcesData(sRes);
       } else if (v === "pricing") {
         const res = await apiFetch<any>(`/api/pricing?hours=${pricingHours}`);
         setPricingData(res);
       } else if (v === "review") {
-        const q = reviewTab === "manual_review" ? "confidence=manual_review" : `workflow=${reviewTab}`;
-        const res = await apiFetch<any>(`/api/deals?${q}`);
+        const usp = new URLSearchParams();
+        if (reviewTab === "manual_review") usp.set("confidence", "manual_review");
+        else usp.set("workflow", reviewTab);
+        usp.set("page", String(reviewPage));
+        usp.set("page_size", String(reviewPageSize));
+        const res = await apiFetch<any>(`/api/deals?${usp}`);
         setDeals(res.deals);
+        if (res.pagination) setReviewPagination(res.pagination);
       } else if (v === "refiners") {
         const res = await apiFetch<any>("/api/refiners");
         setRefinerData(res);
@@ -150,7 +164,7 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
     } catch (e: any) {
       notify(e.message, true);
     }
-  }, [view, dealFilters, pricingHours, reviewTab, notify]);
+  }, [view, dealFilters, dealsPage, dealsPageSize, pricingHours, reviewTab, reviewPage, reviewPageSize, notify]);
 
   const runQuickCalc = useCallback(async (e?: FormEvent) => {
     if (e) e.preventDefault();
@@ -249,6 +263,81 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
     { key: "alerts", label: "Alerts & API Vault", icon: Bell },
     { key: "users", label: "Users, MFA & Audit", icon: Users, adminOnly: true },
   ];
+
+  function renderPagination(
+    meta: { page: number; page_size: number; total: number; total_pages: number; has_prev: boolean; has_next: boolean },
+    pageSize: number,
+    onPageChange: (p: number) => void,
+    onPageSizeChange: (sz: number) => void,
+  ) {
+    const start = meta.total === 0 ? 0 : (meta.page - 1) * meta.page_size + 1;
+    const end = Math.min(meta.total, meta.page * meta.page_size);
+    const pages: (number | "...")[] = [];
+    for (let i = 1; i <= meta.total_pages; i++) {
+      if (i === 1 || i === meta.total_pages || Math.abs(i - meta.page) <= 1) {
+        pages.push(i);
+      } else if (pages[pages.length - 1] !== "...") {
+        pages.push("...");
+      }
+    }
+
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 mt-3 border-t border-[var(--border)] text-xs">
+        <div className="flex items-center gap-3 text-slate-400">
+          <span>
+            Showing <strong className="text-[var(--text)]">{start}–{end}</strong> of <strong className="text-[var(--text)]">{meta.total}</strong>
+          </span>
+          <label className="inline-flex items-center gap-1.5">
+            <span>Rows:</span>
+            <select
+              value={pageSize}
+              onChange={(e) => onPageSizeChange(Number(e.target.value))}
+              className="rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-2 py-1 text-xs text-[var(--text)]"
+            >
+              {[15, 25, 50, 100].map((n) => (
+                <option key={n} value={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            disabled={!meta.has_prev}
+            onClick={() => onPageChange(meta.page - 1)}
+            className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:border-[#E7B452]"
+          >
+            Prev
+          </button>
+          {pages.map((p, idx) =>
+            p === "..." ? (
+              <span key={`e-${idx}`} className="px-1.5 text-slate-400">...</span>
+            ) : (
+              <button
+                key={p}
+                type="button"
+                onClick={() => onPageChange(p)}
+                className={`min-w-[28px] rounded-lg px-2 py-1 text-xs font-semibold ${
+                  p === meta.page ? "btn-gold" : "border border-[var(--border)] hover:border-[#E7B452]"
+                }`}
+              >
+                {p}
+              </button>
+            ),
+          )}
+          <button
+            type="button"
+            disabled={!meta.has_next}
+            onClick={() => onPageChange(meta.page + 1)}
+            className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:border-[#E7B452]"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   function renderDealsTable(list: Deal[], compact = false) {
     if (!list.length) return <div className="py-8 text-sm text-slate-400">No matching listings found.</div>;
@@ -551,35 +640,39 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
           {view === "deals" && (
             <>
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <input placeholder="Search title / description..." value={dealFilters.q} onChange={(e) => setDealFilters({ ...dealFilters, q: e.target.value })} className="rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-1.5 text-xs" />
-                <select value={dealFilters.source_id} onChange={(e) => setDealFilters({ ...dealFilters, source_id: e.target.value })} className="rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-1.5 text-xs">
+                <input placeholder="Search title / description..." value={dealFilters.q} onChange={(e) => { setDealFilters({ ...dealFilters, q: e.target.value }); setDealsPage(1); }} className="rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-1.5 text-xs" />
+                <select value={dealFilters.source_id} onChange={(e) => { setDealFilters({ ...dealFilters, source_id: e.target.value }); setDealsPage(1); }} className="rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-1.5 text-xs">
                   <option value="">All Sources</option>
                   {(sourcesData?.sources || []).map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select>
-                <select value={dealFilters.carat} onChange={(e) => setDealFilters({ ...dealFilters, carat: e.target.value })} className="rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-1.5 text-xs">
+                <select value={dealFilters.carat} onChange={(e) => { setDealFilters({ ...dealFilters, carat: e.target.value }); setDealsPage(1); }} className="rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-1.5 text-xs">
                   <option value="">All Carats</option>
                   {["9ct", "14ct", "18ct", "21ct", "22ct", "24ct"].map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
-                <select value={dealFilters.confidence} onChange={(e) => setDealFilters({ ...dealFilters, confidence: e.target.value })} className="rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-1.5 text-xs">
+                <select value={dealFilters.confidence} onChange={(e) => { setDealFilters({ ...dealFilters, confidence: e.target.value }); setDealsPage(1); }} className="rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-1.5 text-xs">
                   <option value="">All Confidence Levels</option>
                   <option value="explicit">Explicit</option><option value="parsed">Parsed</option><option value="ai_inferred">AI Inferred</option><option value="manual_review">Manual Review</option>
                 </select>
-                <input type="number" placeholder="Min Profit (£)" value={dealFilters.min_profit} onChange={(e) => setDealFilters({ ...dealFilters, min_profit: e.target.value })} className="rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-1.5 text-xs" />
-                <select value={dealFilters.sort} onChange={(e) => setDealFilters({ ...dealFilters, sort: e.target.value })} className="rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-1.5 text-xs">
+                <input type="number" placeholder="Min Profit (£)" value={dealFilters.min_profit} onChange={(e) => { setDealFilters({ ...dealFilters, min_profit: e.target.value }); setDealsPage(1); }} className="rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-1.5 text-xs" />
+                <select value={dealFilters.sort} onChange={(e) => { setDealFilters({ ...dealFilters, sort: e.target.value }); setDealsPage(1); }} className="rounded-lg border border-[var(--border)] bg-[var(--bg-elev)] px-3 py-1.5 text-xs">
                   <option value="profit_desc">Highest Est. Profit</option><option value="margin_desc">Highest Margin %</option><option value="newest">Newest First</option><option value="price_asc">Lowest Ask Price</option>
                 </select>
                 <label className="flex items-center gap-2 text-xs px-1">
-                  <input type="checkbox" checked={dealFilters.hide_plated} onChange={(e) => setDealFilters({ ...dealFilters, hide_plated: e.target.checked })} />
+                  <input type="checkbox" checked={dealFilters.hide_plated} onChange={(e) => { setDealFilters({ ...dealFilters, hide_plated: e.target.checked }); setDealsPage(1); }} />
                   Hide Plated Suspects
                 </label>
                 <div className="flex gap-2">
                   <button onClick={() => loadView("deals")} className="rounded-lg btn-gold px-3 py-1.5 text-xs font-semibold">Apply</button>
-                  <button onClick={() => { setDealFilters({ q: "", source_id: "", carat: "", confidence: "", min_profit: "", hide_plated: false, sort: "profit_desc" }); }} className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs">Reset</button>
+                  <button onClick={() => { setDealFilters({ q: "", source_id: "", carat: "", confidence: "", min_profit: "", hide_plated: false, sort: "profit_desc" }); setDealsPage(1); }} className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs">Reset</button>
                 </div>
               </div>
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4">
-                <h3 className="font-semibold text-sm mb-3">Arbitrage Opportunities ({deals.length})</h3>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <h3 className="font-semibold text-sm">Arbitrage Opportunities ({dealsPagination.total})</h3>
+                  <span className="text-xs text-slate-400">Page {dealsPagination.page} of {dealsPagination.total_pages}</span>
+                </div>
                 {renderDealsTable(deals, false)}
+                {renderPagination(dealsPagination, dealsPageSize, setDealsPage, (sz) => { setDealsPageSize(sz); setDealsPage(1); })}
               </div>
             </>
           )}
@@ -644,20 +737,24 @@ export function DashboardClient({ initialUser, initialIp }: { initialUser: UserI
 
           {view === "review" && (
             <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4">
-              <div className="flex flex-wrap gap-2 border-b border-[var(--border)] pb-3 mb-4">
-                {[
-                  ["manual_review", "Pending Manual Review"],
-                  ["watchlist", "Watchlist"],
-                  ["verified", "Verified"],
-                  ["purchased", "Purchased"],
-                  ["dismissed", "Dismissed"],
-                ].map(([k, lbl]) => (
-                  <button key={k} onClick={() => setReviewTab(k)} className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${reviewTab === k ? "bg-[#E7B452]/20 text-[var(--accent)]" : "text-slate-400 hover:bg-[#E7B452]/5"}`}>
-                    {lbl}
-                  </button>
-                ))}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3 mb-4">
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    ["manual_review", "Pending Manual Review"],
+                    ["watchlist", "Watchlist"],
+                    ["verified", "Verified"],
+                    ["purchased", "Purchased"],
+                    ["dismissed", "Dismissed"],
+                  ].map(([k, lbl]) => (
+                    <button key={k} onClick={() => { setReviewTab(k); setReviewPage(1); }} className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${reviewTab === k ? "bg-[#E7B452]/20 text-[var(--accent)]" : "text-slate-400 hover:bg-[#E7B452]/5"}`}>
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+                <span className="text-xs text-slate-400">{reviewPagination.total} items • Page {reviewPagination.page} of {reviewPagination.total_pages}</span>
               </div>
               {renderDealsTable(deals, false)}
+              {renderPagination(reviewPagination, reviewPageSize, setReviewPage, (sz) => { setReviewPageSize(sz); setReviewPage(1); })}
             </div>
           )}
 

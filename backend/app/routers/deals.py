@@ -89,6 +89,8 @@ def list_deals(
     hide_plated: bool = Query(default=False),
     min_profit: float | None = Query(default=None),
     sort: str = Query(default="profit_desc"),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=25, ge=1, le=200),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -132,9 +134,23 @@ def list_deals(
     else:
         query = query.order_by(Listing.is_plated_suspect.asc(), desc(Listing.estimated_profit_gbp).nulls_last())
 
-    rows = query.limit(200).all()
+    total = query.count()
+    total_pages = max(1, (total + page_size - 1) // page_size)
+    current_page = min(page, total_pages)
+    rows = query.offset((current_page - 1) * page_size).limit(page_size).all()
     deals = [_serialize_listing(l, sname, scode, rname) for l, sname, scode, rname in rows]
-    return {"ok": True, "deals": deals}
+    return {
+        "ok": True,
+        "deals": deals,
+        "pagination": {
+            "page": current_page,
+            "page_size": page_size,
+            "total": total,
+            "total_pages": total_pages,
+            "has_prev": current_page > 1,
+            "has_next": current_page < total_pages,
+        },
+    }
 
 
 @router.get("/{deal_id}")

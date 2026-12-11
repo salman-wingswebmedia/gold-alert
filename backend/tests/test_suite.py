@@ -143,8 +143,12 @@ def test_api_health_auth_rbac_and_flows(client: TestClient):
     assert ov.status_code == 200
     assert ov.json()["rate"]["xau_gbp_oz"] > 0
 
-    deals = client.get("/api/deals").json()["deals"]
-    assert len(deals) >= 9
+    deals_resp = client.get("/api/deals?page=1&page_size=5").json()
+    deals = deals_resp["deals"]
+    assert len(deals) == 5
+    assert deals_resp["pagination"]["total"] >= 9
+    assert deals_resp["pagination"]["page"] == 1
+    assert deals_resp["pagination"]["has_next"] is True
 
     # Compliance check: Easy Live Auction blocked
     sources = client.get("/api/sources").json()["sources"]
